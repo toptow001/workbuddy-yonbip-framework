@@ -6,7 +6,7 @@
 
 ## 目录
 
-- [〇、整体扩展思路](#sec-overview)
+- [整体扩展思路（总览）](#sec-overview)
 - [一、主要模块与文件索引（点击打开）](#sec-index)
 - [二、触发与引用](#sec-trigger)
 - [三、参数说明（通俗版）](#sec-params)
@@ -16,7 +16,7 @@
 
 ---
 
-## 〇、整体扩展思路 <a id="sec-overview"></a>
+## 整体扩展思路（总览） <a id="sec-overview"></a>
 
 这套框架把"控制逻辑"和"业务数据"彻底分开：
 
@@ -65,7 +65,7 @@
 
 | 文件 | 点击打开 | 作用（大白话） |
 | ---- | ---- | ---- |
-| 控制面 | [SKILL.md](./yonbip-reimburse@framework/SKILL.md) | 触发 / 门禁 / 分层学习 / 自动分流的方法论（不含具体单据值） |
+| 控制面 | [SKILL.md](./yonbip-reimburse@framework/SKILL.md) | 触发 / 门禁 / L1–L5 分层数据库（学习系统负责写入）/ 自动分流的方法论（不含具体单据值） |
 | 配置模板 | [config.example.json](./yonbip-reimburse@framework/config.example.json) | 无隐私的配置样例，复制成 `config.json` 后填你自己的 |
 | 初始化 | [init.py](./yonbip-reimburse@framework/init.py) | 复制配置、问是否启用经验库、关联 browser-harness |
 | 格式定义 | [layers.v1.json](./yonbip-reimburse@framework/references/layers.v1.json) · [layers.md](./yonbip-reimburse@framework/references/layers.md) | L1–L5 每一层的数据结构（机器读 + 人读） |
@@ -214,16 +214,23 @@
 
 任务开始或中断后续接时调用：翻经验本（若启用）+ 看上次停在哪个阶段（`.runtime/.stage_log.json`）。保证"接着干"而不是"从头懵"。
 
-### 4.3 经验库可选机制
+### 4.3 经验库与学习审计系统（可选）
 
-触发逻辑永远先读 `config.json` 的 `experience_enabled` 开关：
+这套框架把"边做边学"做成一套可选、可闭环的系统，由 `config.json` 的 `experience_enabled` 开关统一控制：
 
-- **开着** → 失败自动查本（[onfail.py](./wb-skill-engine/scripts/onfail.py)）、收尾做审计（[audit.py](./wb-skill-engine/scripts/audit.py)）；
+- **经验库（经验本）**：记录每次成败中可复用的方法——固定 7 字段 + `状态`（待晋升 / 有效 / 已覆盖）。支持**跨项目、跨对话**积累，并能**自清理**（过期 / 失效经验自动归档）。失败时 [onfail.py](./wb-skill-engine/scripts/onfail.py) 自动翻本查"以前栽过的禁止项"，命中就拦；确认通用的经验可经 [rules.py](./wb-skill-engine/scripts/rules.py) 晋升为正式规则。
+- **学习审计系统**：每次任务收尾（`task_done` 钩子）自动跑 [audit.py](./wb-skill-engine/scripts/audit.py) 审计——汇总"待晋升经验"、检查脚本/工具是否登记复用，保证"学 → 审 → 晋升"三步走完、不漏环。
+
+开关状态：
+
+- **开着** → 失败自动查本 + 收尾做审计，形成学习闭环；
 - **关着** → 干净跳过，不报错、不半残。
 
 规范文件 [exp-schema.md](./yonbip-reimburse@framework/references/exp-schema.md) 无论如何都随包发，保证"规范完整有效"。
 
-### 4.4 分层学习 + 自动分流（learn.py）
+### 4.4 L1–L5 分层数据库 + 自动分流（learn.py）
+
+L1–L5 是一套**分层数据库**（路由 / 逻辑 / 界面 / 交互 / 内容五层），用来承载业务单据；"分层学习"是学习系统把页面内容写入这些层的动作。
 
 ```
 读路由(GATE_G1) → 读逻辑(读 layers.v1.json 定抓哪层)
@@ -240,6 +247,14 @@
 ### 4.5 通用台账写入器（ledger.py）
 
 两个技能共用。把一条记录写进 Excel：按表头**自适应列**（表里有哪列就填哪列）、写时**锁文件**（避免并发写坏）、**继承样式**（沿用表已有格式）。写哪张表、哪些列，全由 `config.json` 的 `ledger_xlsx` 决定——路径/字段不写死在引擎里。
+
+### 4.6 脚本化触发与工具复用
+
+框架的关键步骤都以**独立脚本**显式触发（如 `python init.py` / `scaffold.py` / `learn.py` / `validate_layers.py` / `flow.py`），而不是只靠 Agent 在对话里"自由发挥"：
+
+- **避免 Agent 跳过执行**：脚本是固定入口，Agent 不能"觉得这步没必要"就跳过，流程必须一步步走到；
+- **可追溯、可复现**：每一步的入参、产物都落在文件里，换人 / 换次都能重跑出同样结果；
+- **工具复用检查**：收尾审计（[audit.py](./wb-skill-engine/scripts/audit.py)）会核对本次用到的脚本 / 工具是否已登记复用，漏登的会提示补登。
 
 ---
 
