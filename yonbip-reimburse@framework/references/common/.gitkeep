@@ -1,0 +1,3 @@
+# 公共库（common/）
+# 存放 L3 界面 / L4 交互的通用 UI 零件，所有单据共享。
+# 由 learn.py 去重后写入 references/common/ui.md；本目录初始为空。

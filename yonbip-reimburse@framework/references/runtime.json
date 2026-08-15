@@ -1,0 +1,16 @@
+{
+  "description": "易变业务规则（运行时可调，不写死在主流程里）。这里是通用占位，接收方按自己公司情况改。平台→工具映射只声明“用什么能力”，不含具体路径/账号。",
+  "platform_tools": {
+    "browser": "browser-harness",
+    "invoice_download": "按 config.invoice_platforms 自行实现",
+    "ledger_write": "wb-skill-engine/ledger.py"
+  },
+  "gates": {
+    "ttl_seconds": 1800,
+    "require_g3_on_failure": true
+  },
+  "wake": {
+    "check_exp": true,
+    "check_stage": true
+  }
+}

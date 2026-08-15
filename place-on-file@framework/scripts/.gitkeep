@@ -1,0 +1,3 @@
+# place-on-file 复用 wb-skill-engine 的脚本，本技能不自带业务脚本。
+# 写台账请用：python <引擎>/scripts/ledger.py --skill . append --data '{...}'
+# 门禁/唤醒/经验：python <引擎>/scripts/flow.py --skill . <动作> ...

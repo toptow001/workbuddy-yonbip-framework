@@ -1,0 +1,49 @@
+{
+  "version": "v1",
+  "description": "L1-L5 数据格式定义（机器可校验，改它=改格式）。learn.py 按本定义针对性学习并写回；validate_layers.py 按本定义校验。改格式请编辑本文件并升 version（v1→v2），旧数据按 v1 仍可读；config.json 的 l_format_version 记当前版本。",
+  "layers": {
+    "L1": {
+      "name": "路由",
+      "purpose": "确认目标单据类型与系统入口",
+      "file": "references/L1-routing/architecture-routing.md",
+      "fields": ["doc_type", "system", "entry_url", "status"]
+    },
+    "L2": {
+      "name": "逻辑",
+      "purpose": "业务规则与操作流程（CAE 三段式）",
+      "file": "references/L2-logic/",
+      "fields": ["purpose", "rule_cae", "exception"]
+    },
+    "L3": {
+      "name": "界面",
+      "purpose": "控件类型与布局区（UI 零件）",
+      "file": "references/L3-ui/",
+      "fields": ["control_id", "name", "identity", "region"]
+    },
+    "L4": {
+      "name": "交互",
+      "purpose": "操作行为序列",
+      "file": "references/L4-interaction/playbook.md",
+      "fields": ["title", "trigger", "steps", "expected"]
+    },
+    "L5": {
+      "name": "内容",
+      "purpose": "字段名 / 默认值 / 组织名 / 本单据专属下拉（差异层）",
+      "file": "references/forms/<doc_type>.md",
+      "fields": ["field", "default_value", "org_specific", "dropdown_options", "used_common"]
+    }
+  },
+  "common": {
+    "name": "公共库",
+    "purpose": "L3 界面 / L4 交互的通用 UI 零件，所有单据共享（由 learn 去重后写入）",
+    "file": "references/common/ui.md",
+    "fields": ["part_id", "type", "identity", "click_hint"]
+  },
+  "doc": {
+    "name": "差异库",
+    "purpose": "每张单据的 L5 内容差异（learn 落点；初始化时为空）",
+    "file": "references/forms/<doc_type>.md",
+    "fields": ["field", "default_value", "org_specific", "dropdown_options", "used_common"],
+    "note": "org_specific=true 的字段（报销人/银行账号/费用部门等组织默认值）属于本层，由 learn 抓真实值后自动写入，不进 config"
+  }
+}

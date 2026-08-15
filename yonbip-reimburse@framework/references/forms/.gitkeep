@@ -1,0 +1,3 @@
+# 单据差异库（forms/）
+# 每张单据的 L5 内容差异落在这里，文件名 <doc_type>.md。
+# 初始化时为空；由 scaffold.py 建空骨架，或由 learn.py 抓真实值写入。

@@ -1,0 +1,10 @@
+{
+  "version": "v1",
+  "description": "经验条目格式机器源（validate_exp.py 读取的唯一真相源）。格式锁死、无开放扩展位；需改格式时编辑本文件并升 version（v1→v2），旧条目按 v1 仍可读。",
+  "required_fields": ["动作", "动机", "原因", "环境", "结果", "标签", "状态"],
+  "forbidden": [
+    "记录像素点 / 截图定位坐标 / click_at_xy(实测值) 等红线写法；只记元素身份（按钮文字、控件类型）"
+  ],
+  "status_values": ["待晋升", "已转正", "保留"],
+  "id_format": "FE-YYYYMMDD-NNN 或 SE-YYYYMMDD-NNN"
+}

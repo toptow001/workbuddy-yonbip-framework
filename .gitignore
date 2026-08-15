@@ -1,0 +1,14 @@
+# 本地用户配置（不随包发布，含本机路径/经验库开关）
+config.json
+
+# 引擎运行时状态（每次执行生成）
+.runtime
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 系统文件
+.DS_Store
+Thumbs.db

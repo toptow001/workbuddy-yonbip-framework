@@ -1,0 +1,10 @@
+{
+  "archive_base": "D:/归档",                    // 归档总目录，替换成你的
+  "ledger_xlsx": "D:/归档/归档报告登记表.xlsx",  // 归档记录写哪张表
+  "log_dir": "D:/归档/logs/归档",              // 运行日志放哪
+  "invoice_platforms": {                       // 发票下载平台（通用，可保留）
+    "sichuan_tax": "https://dppt.sichuan.chinatax.gov.cn:8443",
+    "nuonuo": "https://nnfp.jss.com.cn"
+  },
+  "experience_enabled": false                  // 经验库开关，同上
+}
