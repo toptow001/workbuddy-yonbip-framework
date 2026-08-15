@@ -4,6 +4,16 @@ config.json
 # 引擎运行时状态（每次执行生成）
 .runtime
 
+# 接收方运行 learn/scaffold 后生成的本地业务数据
+# （含你公司真实单据结构与值，勿随包发布；框架原包始终为空）
+yonbip-reimburse@framework/references/forms/*.md
+yonbip-reimburse@framework/references/common/*.md
+yonbip-reimburse@framework/references/L1-routing/*.md
+yonbip-reimburse@framework/references/L2-logic/*.md
+yonbip-reimburse@framework/references/L3-ui/*.md
+yonbip-reimburse@framework/references/L4-interaction/*.md
+yonbip-reimburse@framework/references/routes.json
+
 # Python 缓存
 __pycache__/
 *.pyc

@@ -1,5 +1,5 @@
 {
-  "yonbip_url": "https://你的公司.bip.com",      // 用友平台网址，替换成你公司的
+  "yonbip_url": "https://你的公司.bip.com",      // 业务系统网址，替换成你公司的
   "vpn_entry": "C:/Program Files/Sangfor/SSL/SangforCSClient", // 内网接入工具路径，没有就留空
   "browser_harness": "",                       // 浏览器连接脚本路径；初始化时若未安装会提示安装并自动关联（一般不用手填）
   "ledger_xlsx": "D:/归档/制单台账.xlsx",        // 制单记录写哪张表

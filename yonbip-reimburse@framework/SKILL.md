@@ -1,25 +1,25 @@
 ---
 title: "yonbip-reimburse@framework"
-summary: "用友 YonBIP 报账框架技能（仅框架，不含任何个人经验与特定项目数据）。提供触发/门禁/分层学习/制单流程的方法论，业务数据靠 scaffold 或 learn 从你的环境生成。"
+summary: "浏览器制单框架技能（仅框架，不含任何个人经验与特定项目数据）。提供触发/门禁/分层学习/制单流程的方法论，业务数据靠 scaffold 或 learn 从你的环境生成。"
 read_when:
-  - 想给自己的用友 YonBIP 报账场景搭一个技能
+  - 想给自己的浏览器制单填报场景搭一个技能
   - 需要“归档→制单”链路里的制单一侧
-  - 接收方使用本框架（非原个人版 yonbip-cmjt-reimburse）
+  - 接收方使用本框架（非原个人版制单技能）
 ---
 
-# yonbip-reimburse@framework —— 用友报账框架技能
+# yonbip-reimburse@framework —— 浏览器制单框架技能
 
 本技能是**框架版**：只含流程与方法论，**不含任何个人经验、人名、组织名、银行账号、真实单据值**。
-业务数据靠 `scaffold.py`（建空骨架）或 `learn.py`（从你的 YonBIP 页面抓真实值）生成。
+业务数据靠 `scaffold.py`（建空骨架）或 `learn.py`（从你的业务系统页面抓真实值）生成。
 
 ## 一、触发
 
-- 用户说“去 YonBIP 做一张 XX 报销单 / 制单 / 回填”等意图时触发。
+- 用户说“去业务系统做一张 XX 报销单 / 制单 / 回填”等意图时触发。
 - 或由 `place-on-file` 技能通过“下一跳”协议（references/next-hop.md）交接进来。
 
 ## 二、依赖
 
-- **browser-harness**（标准技能，自行安装）：用于真正驱动 YonBIP 页面与 `learn` 抓取。
+- **browser-harness**（标准技能，自行安装）：用于真正驱动浏览器页面与 `learn` 抓取。
   初始化时若未安装会提示安装并自动关联路径（见 init.py），不要求手填。
 - **wb-skill-engine**（同仓引擎技能）：门禁/唤醒/经验/台账写入等通用机制。
 
@@ -29,7 +29,7 @@ read_when:
 2. **门禁**：`flow.py gate --doc_type ... --system yonbip --entry ... --grep_keywords ...`
    —— 路由/入口/失败三道门，没过就停。
 3. **取资料**：`flow.py retrieve --doc_type ...` —— 取回 L2 逻辑 + L5 差异库（若有）。
-4. **干活**：按 L2/L4 逻辑在 YonBIP 填单、提交（经 browser-harness）。
+4. **干活**：按 L2/L4 逻辑在业务系统填单、提交（经 browser-harness）。
 5. **保存完成**：`flow.py task_done` 收尾（自动跑审计 + 硬验证）。
 
 ## 四、分层学习方法论（L1-L5）
@@ -50,7 +50,7 @@ read_when:
 ## 六、下一跳（交接）
 
 - 制单完成后，向 `place-on-file` 回传交接 JSON（见 references/next-hop.md）：
-  `source_skill=yonbip-reimburse`，`target_hint=archive`，`trigger=on_reimburse_done`，
+  `source_skill=doc-fill`，`target_hint=archive`，`trigger=on_reimburse_done`，
   `payload` 含单据号、台账行号等。不绑死对方技能名。
 
 ## 七、数据落位约定

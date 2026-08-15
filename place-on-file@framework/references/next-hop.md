@@ -23,7 +23,7 @@
 
 ```json
 {
-  "source_skill": "yonbip-reimburse",
+  "source_skill": "doc-fill",
   "target_hint": "archive",
   "trigger": "on_reimburse_done",
   "payload": { "doc_no": "单据号", "ledger_row": "台账行号" }
