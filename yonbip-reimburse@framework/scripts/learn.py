@@ -11,10 +11,15 @@ learn.py —— 学习单据页动作（yonbip-reimburse@framework）
 硬性顺序（先走引擎流程，绝不直连浏览器）：
   ① 读路由（GATE_G1）：确认目标单据 / 系统 / 入口对（从 config + 参数来）
   ② 读逻辑（读 layers.v1.json）：确认这次抓哪几层、每层抓哪些字段
-  ③ 依赖自检：browser_harness 路径是否为空 → 空则提示先初始化关联，不报错中断
-  ④ 驱动 browser-harness 抓页面（结构 + 真实值）
+  ③ 依赖自检：ego_browser 路径是否为空 → 空则提示先初始化关联，不报错中断
+  ④ 驱动 ego-browser 抓页面（结构 + 真实值）
   ⑤ 分流写回：UI→公共库去重、内容→差异库；真实值只存在本地，不进包
   ⑥ 跑 validate_layers 校验格式
+
+浏览器通道（2026-12-16 迭代）：统一走 ego-browser（ego lite）——把抓取脚本写到
+`.runtime/ego_capture.mjs`，用 `ego-browser nodejs -e "await import(<file url>)"` 执行。
+ego lite 必须经桌面快捷方式 / 桌面进程启动；操作前先读 ego-browser 技能并运行
+`ego-browser skill` 取最新使用指南。
 
 隐私：抓的是接收方自己公司的数据，写进本地 references/forms 与 common/，**不进包、不提交 Git**。
 
@@ -37,16 +42,72 @@ def _load_config(skill_dir):
     return json.load(open(p, encoding="utf-8"))
 
 
-def _capture_via_harness(harness_path, url):
-    """调 browser-harness 抓页面，期望其输出一份元素 JSON（contract 见文件头）。
-    这是与 browser-harness 的集成点；若你的安装命令不同，改这里即可。"""
+# 抓到页面后注入执行的抓取脚本（ego-browser nodejs 环境；用 EGO_TARGET_URL 传网址）
+_EGO_CAPTURE_JS = r'''
+const url = __EGO_TARGET_URL__;   // 由 learn.py 替换为 JSON 字符串
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const task = await createTaskSpace("framework-learn-capture");
+const page = task.page("p1");
+try {
+  await page.goto(url);
+  await sleep(3000);
+  const raw = await page.evaluate(`(function(){
+    function txt(el){ return String((el.innerText || el.value || el.getAttribute("aria-label") || "").trim()).slice(0, 60); }
+    var ui = [], fields = [], seen = {};
+    document.querySelectorAll("input, textarea, select").forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if (!(r.width > 0 && r.height > 0)) return;
+      var label = "";
+      if (el.id) { var l = document.querySelector('label[for="' + el.id + '"]'); if (l) label = txt(l); }
+      if (!label && el.closest) { var lc = el.closest("label"); if (lc) label = txt(lc); }
+      var name = label || el.getAttribute("placeholder") || el.getAttribute("aria-label") || el.getAttribute("name") || el.id || "";
+      if (!name) return;
+      var kind = el.tagName === "SELECT" ? "下拉框" : (el.tagName === "TEXTAREA" ? "多行文本" : "文本框");
+      var pid = ("el-" + el.tagName + "-" + (el.type || "text")).toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      if (!seen[pid]) { seen[pid] = 1; ui.push({kind:"ui", part_id: pid, type: kind, identity: name, click_hint: "点击聚焦"}); }
+      var opts = [];
+      if (el.tagName === "SELECT") { for (var i = 0; i < el.options.length; i++) opts.push(el.options[i].text.trim()); }
+      fields.push({kind:"field", field: name, default_value: String(el.value || "").slice(0, 120), org_specific: true, dropdown_options: opts, used_common: kind});
+    });
+    document.querySelectorAll("button, a[role=button], input[type=submit], input[type=button]").forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if (!(r.width > 0 && r.height > 0)) return;
+      var t = txt(el);
+      if (!t) return;
+      var pid = ("btn-" + t.slice(0, 20)).replace(/\s+/g, "-");
+      if (!seen[pid]) { seen[pid] = 1; ui.push({kind:"ui", part_id: pid, type:"按钮", identity:t, click_hint:"点击"}); }
+    });
+    return JSON.stringify({ ui: ui, fields: fields });
+  })()`);
+  const out = typeof raw === "string" ? JSON.parse(raw) : raw;
+  console.log("EGO_CAPTURE_JSON=" + JSON.stringify([].concat(out.ui || [], out.fields || [])));
+} finally {
+  await task.finish({ keep: [] });
+}
+'''
+
+
+def _capture_via_ego(ego_path, url, skill_dir):
+    """调 ego-browser（ego lite）抓页面，期望输出一份元素 JSON（contract 见文件头）。
+    这是与 ego-browser 的集成点；若你的安装命令不同，改这里即可。
+    ego_path 可以是 ego-browser 可执行文件路径，也可以是命令名 ego-browser。"""
     try:
-        r = subprocess.run([sys.executable, harness_path, "capture", "--url", url, "--format", "json"],
-                           capture_output=True, text=True, check=False, timeout=120)
-        if r.returncode == 0 and r.stdout.strip():
-            return json.loads(r.stdout)
+        rt = os.path.join(skill_dir, ".runtime")
+        os.makedirs(rt, exist_ok=True)
+        script = os.path.join(rt, "ego_capture.mjs")
+        js = _EGO_CAPTURE_JS.replace("__EGO_TARGET_URL__", json.dumps(url or ""))
+        open(script, "w", encoding="utf-8").write(js)
+        file_url = "file:///" + script.replace("\\", "/")   # 如 D:\x\a.mjs → file:///D:/x/a.mjs
+        r = subprocess.run([ego_path, "nodejs", "-e", "await import(%s)" % json.dumps(file_url)],
+                           capture_output=True, text=True, check=False, timeout=180)
+        # 注意：ego-browser nodejs 的 console.log 走 stderr，所以两路都要找
+        for line in ((r.stdout or "") + "\n" + (r.stderr or "")).splitlines():
+            if line.startswith("EGO_CAPTURE_JSON="):
+                return json.loads(line[len("EGO_CAPTURE_JSON="):])
+        if r.returncode != 0:
+            print("[提示] ego-browser 调用失败（exit %s）：%s" % (r.returncode, (r.stderr or "").strip()[:300]))
     except Exception as e:
-        print("[提示] browser-harness 调用失败：%s" % e)
+        print("[提示] ego-browser 调用失败：%s" % e)
     return None
 
 
@@ -131,10 +192,10 @@ def main():
     capture_fields = layers["doc"]["fields"]
     print("# 读逻辑：本次抓取层 = L3/L4(公共库) + L5(差异库)；字段 = %s" % ", ".join(capture_fields))
 
-    # ③ 依赖自检
-    harness = cfg.get("browser_harness", "")
-    if not harness and not args.from_json:
-        print("[依赖] browser_harness 未关联。请先在初始化时安装 browser-harness 并运行 init.py 自动关联；")
+    # ③ 依赖自检（ego_browser；兼容旧字段 browser_harness）
+    ego = cfg.get("ego_browser") or cfg.get("browser_harness") or ""
+    if not ego and not args.from_json:
+        print("[依赖] ego_browser 未关联。请先安装 ego lite 并注册 ego-browser 技能，再运行 init.py 自动关联；")
         print("       或手动提供抓到的元素：python learn.py --skill . --doc_type %s --from-json elements.json" % doc_type)
         tpl = _manual_template(doc_type)
         print("       已生成模板 %s，填好真实值后传入。" % tpl)
@@ -145,7 +206,7 @@ def main():
     if args.from_json:
         elements = json.load(open(args.from_json, encoding="utf-8"))
     else:
-        elements = _capture_via_harness(harness, url)
+        elements = _capture_via_ego(ego, url, sd)
         if elements is None:
             tpl = _manual_template(doc_type)
             print("[降级] 浏览器抓取失败，已生成模板 %s，填好真实值后 --from-json 传入。" % tpl)
@@ -162,7 +223,6 @@ def main():
     print("# 写回：公共库新增 %d 个 UI 零件，差异库写入 %d 个字段（含真实值，仅本地）" % (added_common, wrote_doc))
 
     # ⑥ 校验
-    vf = os.path.join(os.path.abspath(ENGINE_SCRIPTS), "..", "..", "..")  # not used
     val = os.path.join(sd, "scripts", "validate_layers.py")
     subprocess.run([sys.executable, val, "--skill", sd, "--doc_type", doc_type], check=False)
 

@@ -19,8 +19,11 @@ read_when:
 
 ## 二、依赖
 
-- **browser-harness**（标准技能，自行安装）：用于真正驱动浏览器页面与 `learn` 抓取。
-  初始化时若未安装会提示安装并自动关联路径（见 init.py），不要求手填。
+- **ego-browser（ego lite）**（标准技能，自行安装）：浏览器执行器，用于真正驱动浏览器页面与 `learn` 抓取。
+  安装：按 https://github.com/citrolabs/ego-lite 的 `skills/ego-browser/references/install.md` 安装 ego lite 并把
+  `skills/ego-browser` 注册为技能；**启动 ego lite 必须经桌面快捷方式 / 桌面进程**（禁止从无桌面 shell 直接启动）；
+  每次浏览器操作前先读 `ego-browser` 技能并运行 `ego-browser skill` 取最新指南。
+  初始化时若未安装会提示安装并自动关联路径（见 init.py，写 config.ego_browser），不要求手填。
 - **wb-skill-engine**（同仓引擎技能）：门禁/唤醒/经验/台账写入等通用机制。
 
 ## 三、执行顺序（纪律）
@@ -29,7 +32,7 @@ read_when:
 2. **门禁**：`flow.py gate --doc_type ... --system yonbip --entry ... --grep_keywords ...`
    —— 路由/入口/失败三道门，没过就停。
 3. **取资料**：`flow.py retrieve --doc_type ...` —— 取回 L2 逻辑 + L5 差异库（若有）。
-4. **干活**：按 L2/L4 逻辑在业务系统填单、提交（经 browser-harness）。
+4. **干活**：按 L2/L4 逻辑在业务系统填单、提交（经 ego-browser）。
 5. **保存完成**：`flow.py task_done` 收尾（自动跑审计 + 硬验证）。
 
 ## 四、分层学习方法论（L1-L5）

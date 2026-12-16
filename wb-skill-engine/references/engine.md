@@ -37,6 +37,17 @@ python ledger.py --skill <调用方目录> append --data '{"关联发票号":"..
 python ledger.py --skill <调用方目录> update --key 关联发票号 --value "...2611" --data '{...}'
 ```
 
+## 浏览器执行器（ego-browser）
+
+框架技能驱动网页统一走 ego-browser（ego lite）：`learn.py` 把抓取脚本写到
+`<调用方目录>/.runtime/ego_capture.mjs`，用
+`ego-browser nodejs -e "await import(<file url>)"` 执行（抓取脚本内 `page.goto` +
+`page.evaluate` 收集元素，输出 `EGO_CAPTURE_JSON=...` 一行供 `learn.py` 解析）。
+- 安装：https://github.com/citrolabs/ego-lite → `skills/ego-browser/references/install.md`；
+- 启动：必须经桌面快捷方式 / 桌面进程（如 `explorer.exe "<桌面快捷方式>"`），不要从无桌面 shell 直启（会白屏未响应）；
+- 操作前先读 `ego-browser` 技能并运行 `ego-browser skill` 取最新使用指南；
+- 未安装 / 抓取失败时 `learn.py` 降级为手动模板 + `--from-json`，不中途报错。
+
 ## 失败查经验（onfail.py）
 
 任一浏览器操作 / 脚本失败时调用，先查经验库：

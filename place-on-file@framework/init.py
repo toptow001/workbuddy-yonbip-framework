@@ -7,7 +7,7 @@ init.py —— 初始化（place-on-file@framework）
   1) 复制 config.example.json → config.json（本地、不进包）；
   2) 问是否启用经验库 → 写 config.experience_enabled；启用则建空 experiences/ 目录。
 
-本技能不依赖浏览器（归档是文件操作），无需关联 browser-harness。
+本技能不依赖浏览器（归档是文件操作），无需关联 ego-browser（ego lite）。
 
 用法：
   python init.py --skill "本技能目录"

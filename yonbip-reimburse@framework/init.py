@@ -6,14 +6,14 @@ init.py —— 初始化（yonbip-reimburse@framework）
 首次安装后运行，做三件事：
   1) 复制 config.example.json → config.json（本地、不进包、不提交 Git）；
   2) 问是否启用经验库 → 写 config.experience_enabled；启用则建空 experiences/ 目录；
-  3) 关联 browser-harness 依赖：未安装则提示安装，装好后自动探测路径写入
-     config.browser_harness（接收方自己环境，不泄露他人数据）。
+  3) 关联 ego-browser（ego lite）依赖：未安装则提示安装，装好后自动探测路径写入
+     config.ego_browser（接收方自己环境，不泄露他人数据）。
 
-依赖声明见 SKILL.md 的“## 依赖”。手工指定路径可用 --browser_harness。
+依赖声明见 SKILL.md 的“## 依赖”。手工指定路径可用 --ego_browser。
 
 用法：
   python init.py --skill "本技能目录"
-  python init.py --skill "本技能目录" --browser_harness "D:/wb-bh/bh.sh"
+  python init.py --skill "本技能目录" --ego_browser "C:/Users/你/.local/share/ego/active_version_dir/ego-browser.exe"
 """
 import sys, os, json, argparse, shutil
 
@@ -38,22 +38,34 @@ def _strip_jsonc(text):
     return "".join(out)
 
 
-
-
-def _find_browser_harness():
-    """在用户级技能目录里探测 browser-harness 是否已安装。"""
-    base = os.path.expanduser("~/.workbuddy/skills")
-    cand = os.path.join(base, "browser-harness")
-    if os.path.isdir(cand):
-        sk = os.path.join(cand, "SKILL.md")
-        return cand if os.path.isfile(sk) else cand
+def _find_ego_browser():
+    """探测 ego-browser（ego lite）是否已安装：
+    1) ego lite 安装目录里的 ego-browser 可执行文件；
+    2) PATH 里的 ego-browser 命令；
+    3) ~/.workbuddy/skills/ego-browser 技能是否已注册。
+    返回发现的路径/命令名，未找到返回 None。
+    """
+    home = os.path.expanduser("~")
+    for cand in (
+        os.path.join(home, ".local", "share", "ego", "active_version_dir", "ego-browser.exe"),
+        os.path.join(home, ".local", "share", "ego", "active_version_dir", "ego-browser"),
+    ):
+        if os.path.isfile(cand):
+            return cand
+    exe = shutil.which("ego-browser")
+    if exe:
+        return exe
+    sk = os.path.join(home, ".workbuddy", "skills", "ego-browser", "SKILL.md")
+    if os.path.isfile(sk):
+        return "ego-browser"
     return None
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--skill", required=True, help="本技能目录绝对路径")
-    ap.add_argument("--browser_harness", default="", help="手工指定 browser-harness 路径")
+    ap.add_argument("--ego_browser", default="", help="手工指定 ego-browser 可执行文件路径（ego lite）")
+    ap.add_argument("--browser_harness", default="", help=argparse.SUPPRESS)  # 旧参数兼容
     ap.add_argument("--experience_enabled", default=None, help="true/false（免交互）")
     args = ap.parse_args()
     sd = os.path.abspath(args.skill)
@@ -88,16 +100,18 @@ def main():
     else:
         print("[OK] 经验库关闭（触发逻辑读开关后干净跳过，不报错）。")
 
-    # 3) 关联 browser-harness
-    bh = args.browser_harness
-    if not bh:
-        bh = _find_browser_harness() or ""
-    if bh:
-        cfg["browser_harness"] = bh
-        print("[OK] 已关联 browser-harness：%s" % bh)
+    # 3) 关联 ego-browser（ego lite）
+    ego = args.ego_browser or args.browser_harness
+    if not ego:
+        ego = _find_ego_browser() or ""
+    if ego:
+        cfg["ego_browser"] = ego
+        cfg.pop("browser_harness", None)   # 旧字段清理（升级自旧版时）
+        print("[OK] 已关联 ego-browser：%s" % ego)
     else:
-        print("[依赖] 未检测到 browser-harness。请安装该标准技能后重跑 init.py（会自动关联），")
-        print("       或在 config.json 手动填 browser_harness 路径。缺它时 learn 动作降级为手动填模板。")
+        print("[依赖] 未检测到 ego-browser（ego lite）。请先按 https://github.com/citrolabs/ego-lite 安装 ego lite")
+        print("       并把 skills/ego-browser 注册到技能目录，再重跑 init.py（会自动关联）；")
+        print("       或在 config.json 手动填 ego_browser 路径。缺它时 learn 动作降级为手动填模板。")
 
     json.dump(cfg, open(target, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     print("\n# 初始化完成。可运行 scaffold.py 建单据骨架，或 learn.py 从页面抓真实值。")

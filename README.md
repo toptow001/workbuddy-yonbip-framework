@@ -27,20 +27,22 @@
 ```
 yonbip-reimburse@framework ──┬──> wb-skill-engine（通用机制）
 place-on-file@framework ─────┘
-yonbip-reimburse@framework ──> browser-harness（仅制单技能依赖：浏览器执行器）
+yonbip-reimburse@framework ──> ego-browser（仅制单技能依赖：浏览器执行器，ego lite）
 ```
 
 - **wb-skill-engine**：两个框架技能共用的通用机制（门禁 / 唤醒 / 经验 / 审计）。
-- **browser-harness**（仅 `yonbip-reimburse@framework` 依赖）：浏览器执行器——打开业务系统页面、按元素"身份"定位并抓取页面结构与真实值、执行点击填写，是制单技能 `learn` 动作的浏览器侧执行者。两种安装方式：
-  - **推荐**：从 GitHub 仓库（[https://github.com/browser-use/browser-harness](https://github.com/browser-use/browser-harness)）克隆，或镜像站拉取，按仓库内 `install.md` 完成安装与技能注册；
-  - 也可在 WorkBuddy 技能市场直接安装。
+- **ego-browser（ego lite）**（仅 `yonbip-reimburse@framework` 依赖）：浏览器执行器——打开业务系统页面、按元素"身份"定位并抓取页面结构与真实值、执行点击填写与文件下载，是制单技能 `learn` 动作的浏览器侧执行者。安装方式：
+  - 从 GitHub 仓库（[https://github.com/citrolabs/ego-lite](https://github.com/citrolabs/ego-lite)）获取，按其 `skills/ego-browser/references/install.md`（Windows 见 `install-windows.md`）安装 **ego lite** 程序；
+  - 把仓库内 `skills/ego-browser` 目录注册为技能（复制到 `~/.workbuddy/skills/ego-browser`）；
+  - 安装后按界面提示完成首次引导；**启动 ego lite 必须经桌面快捷方式 / 桌面进程**（如 `explorer.exe "…\ego (lite).lnk"`），不要从无桌面的自动化 shell 直接启动（会被环境限制导致白屏未响应）；
+  - 每次做浏览器操作前，先读 `ego-browser` 的 `SKILL.md` 并运行 `ego-browser skill` 取最新使用指南。
   初始化时若未安装会提示并自动关联路径。
 
 ## 安装步骤
 
 1. 把整个 `workbuddy-yonbip-framework/` 目录复制到你自己的  
    `~/.workbuddy/skills/` 下（可改名）。
-2. 安装依赖技能：**wb-skill-engine** 已在内；**browser-harness** 推荐从 GitHub 仓库（[https://github.com/browser-use/browser-harness](https://github.com/browser-use/browser-harness)，按 `install.md` 安装）克隆或镜像站拉取，也可在 WorkBuddy 技能市场安装。
+2. 安装浏览器执行器：**wb-skill-engine** 已在内；**ego-browser（ego lite）** 按 [https://github.com/citrolabs/ego-lite](https://github.com/citrolabs/ego-lite) 的安装说明安装程序并注册 `ego-browser` 技能（见「依赖关系」）。
 3. 分别进入两个 `@framework` 技能目录，运行初始化：
    ```
    cd yonbip-reimburse@framework
@@ -49,7 +51,7 @@ yonbip-reimburse@framework ──> browser-harness（仅制单技能依赖：浏
    python init.py --skill .
    ```
    初始化会复制 `config.example.json` → `config.json`，并问是否启用经验库、  
-   关联 browser-harness（制单技能）。
+   关联 ego-browser（制单技能）。
 4. 按提示修改 `config.json`：业务系统网址、台账路径、日志路径等。
 
 ## 怎么产出你自己的业务数据
@@ -64,6 +66,13 @@ yonbip-reimburse@framework ──> browser-harness（仅制单技能依赖：浏
 - 框架包本身**不含任何个人数据**：无本机路径、无人名、无账号、无专属业务值。
 - 初始化后生成的 `config.json` 和 `.runtime/` 是你的本地环境配置与运行时状态，默认已被 `.gitignore` 排除，**不会**随包提交。
 - `references/forms/`、`references/common/` 及各 `L1–L5` 学习产物初始为空（仅占位）。你运行 `learn` 后写入的**真实单据结构与值**，默认已被 `.gitignore` 排除，**不会**随包提交。框架原包始终保持为空；如要把自己定制后的版本再发布，确认这些本地数据未被强制加入提交即可。
+
+## 迭代记录
+
+- **2026-12-16**：浏览器执行器由 `browser-harness` 切换为 **ego-browser（ego lite）**（原通道已停止维护/使用）。
+  - `yonbip-reimburse@framework/init.py`：改为探测/关联 ego-browser（`config.ego_browser`；仍兼容旧参数 `--browser_harness`）；
+  - `yonbip-reimburse@framework/scripts/learn.py`：抓页改为调用 `ego-browser nodejs` 执行抓取脚本（无 ego-browser 时降级为手动模板 + `--from-json`）；
+  - `yonbip-reimburse@framework/config.example.json`、`references/runtime.json`、`SKILL.md` 及本 README、`extend.md` 同步更新。
 
 ## 许可证
 

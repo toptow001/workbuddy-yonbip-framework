@@ -47,3 +47,11 @@ read_when:
 
 - Python 3.10+；`ledger.py` 需要 `openpyxl`（`pip install openpyxl`）。
 - 其余脚本仅用标准库。
+
+## 与浏览器执行器的关系
+
+本引擎只管通用机制（门禁 / 唤醒 / 经验 / 审计 / 台账），**不绑定具体浏览器工具**。
+框架技能需要驱动网页时，统一交给 **ego-browser（ego lite）** 执行（见 `references/engine.md`）：
+- 启动 ego lite 必须经桌面快捷方式 / 桌面进程，禁止从无桌面 shell 直接启动；
+- 每次浏览器操作前先读 `ego-browser` 技能并运行 `ego-browser skill` 取最新指南；
+- 浏览器抓取/填写的失败经验里只记元素身份（文字/控件类型），不记屏幕坐标（见 `validate_exp.py` 红线）。

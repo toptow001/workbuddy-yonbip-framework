@@ -67,7 +67,7 @@
 | ---- | ---- | ---- |
 | 控制面 | [SKILL.md](./yonbip-reimburse@framework/SKILL.md) | 触发 / 门禁 / L1–L5 分层数据库（学习系统负责写入）/ 自动分流的方法论（不含具体单据值） |
 | 配置模板 | [config.example.json](./yonbip-reimburse@framework/config.example.json) | 无隐私的配置样例，复制成 `config.json` 后填你自己的 |
-| 初始化 | [init.py](./yonbip-reimburse@framework/init.py) | 复制配置、问是否启用经验库、关联 browser-harness |
+| 初始化 | [init.py](./yonbip-reimburse@framework/init.py) | 复制配置、问是否启用经验库、关联 ego-browser（ego lite） |
 | 格式定义 | [layers.v1.json](./yonbip-reimburse@framework/references/layers.v1.json) · [layers.md](./yonbip-reimburse@framework/references/layers.md) | L1–L5 每一层的数据结构（机器读 + 人读） |
 | 经验规范 | [exp-schema.md](./yonbip-reimburse@framework/references/exp-schema.md) · [exp-schema.json](./yonbip-reimburse@framework/references/exp-schema.json) | 经验本格式（无论是否启用都随包发） |
 | 易变规则 | [runtime.json](./yonbip-reimburse@framework/references/runtime.json) | 平台→工具映射等可改的业务规则 |
@@ -75,7 +75,7 @@
 | 范例单据 | [example.md](./yonbip-reimburse@framework/references/example.md) | 带 `{{占位符}}` 的样例，照着填 |
 | 骨架生成 | [scaffold.py](./yonbip-reimburse@framework/scripts/scaffold.py) | 输入单据名 → 建空 L1–L5 骨架 |
 | 格式校验 | [validate_layers.py](./yonbip-reimburse@framework/scripts/validate_layers.py) | 校验生成的 L 层文件符合 [layers.v1.json](./yonbip-reimburse@framework/references/layers.v1.json) |
-| 学习动作 | [learn.py](./yonbip-reimburse@framework/scripts/learn.py) | 走引擎流程 → 从浏览器页面抓真实值 → 分流写公共库/差异库 |
+| 学习动作 | [learn.py](./yonbip-reimburse@framework/scripts/learn.py) | 走引擎流程 → 从浏览器页面（ego-browser）抓真实值 → 分流写公共库/差异库 |
 | 公共库（学后生成） | [common/ui.md](./yonbip-reimburse@framework/references/common/ui.md) | 通用界面零件，全单据共享、自动去重 |
 | 差异库（学后生成） | [forms/](./yonbip-reimburse@framework/references/forms/) | 每张单据一份，只记本单专属内容 |
 
@@ -101,7 +101,7 @@
 ### init.py（初始化，手动触发）
 
 - **触发**：`python init.py --skill .`
-- **引用**：读 [config.example.json](./yonbip-reimburse@framework/config.example.json) → 写 `config.json`；检测 browser-harness 是否已装，未装则提示安装并自动关联路径；问是否启用经验库（写 `experience_enabled`）。
+- **引用**：读 [config.example.json](./yonbip-reimburse@framework/config.example.json) → 写 `config.json`；检测 ego-browser（ego lite）是否已装，未装则提示安装并自动关联路径（写 `ego_browser`）；问是否启用经验库（写 `experience_enabled`）。
 - **产出**：你本地的 `config.json`（不进包）。
 
 ### scaffold.py（建空骨架，手动触发）
@@ -110,17 +110,17 @@
 - **引用**：读 [layers.v1.json](./yonbip-reimburse@framework/references/layers.v1.json) 决定每层建哪些文件；按模板生成 `L1-routing/`、`L2-logic/`、`L3-ui/`、`L4-interaction/`、`forms/` 空文件；追加登记到 `references/routes.json`。
 - **产出**：空的 L1–L5 骨架（你再手动填，或交给 learn 抓）。
 
-### learn.py（从页面学，手动触发，依赖引擎 + browser-harness）
+### learn.py（从页面学，手动触发，依赖引擎 + ego-browser）
 
 - **触发**：`python learn.py --skill . --doc_type 通用报销单`（或 `--from-json 元素.json` 跳过浏览器）
 - **引用**：
   - 先调引擎 [flow.py](./wb-skill-engine/scripts/flow.py) 的 `GATE_G1`（读路由，确认单据/系统/入口对）与 `REGISTER_DOC_TYPE`（学完登记路由）；
   - 读 [layers.v1.json](./yonbip-reimburse@framework/references/layers.v1.json) 确认这次抓哪几层、哪些字段；
-  - 读 `config.json` 的 `browser_harness` 路径做依赖自检；
-  - 驱动 browser-harness 抓页面（结构 + 真实值）；
+  - 读 `config.json` 的 `ego_browser` 路径做依赖自检（兼容旧字段 `browser_harness`）；
+  - 驱动 ego-browser 抓页面（经 `ego-browser nodejs` 执行抓取脚本；结构 + 真实值；操作前先读 `ego-browser` 技能、按 `ego-browser skill` 指南；启动 ego lite 须经桌面过程）；
   - 写回 [common/ui.md](./yonbip-reimburse@framework/references/common/ui.md)（UI 零件，去重）与 `forms/<单据>.md`（内容，含真实值）；
   - 最后调 [validate_layers.py](./yonbip-reimburse@framework/scripts/validate_layers.py) 校验格式。
-- **降级**：browser-harness 没关联 / 抓取失败时，生成一份元素模板 JSON，你填好真实值后用 `--from-json` 传入，同样能分流写回。
+- **降级**：ego-browser 没关联 / 抓取失败时，生成一份元素模板 JSON，你填好真实值后用 `--from-json` 传入，同样能分流写回。
 
 ### validate_layers.py（格式把关，被 learn 调用 / 手动触发）
 
@@ -152,7 +152,7 @@
 | ---- | ---- |
 | `yonbip_url` | 你的业务系统网址（如 `https://你的公司.bip.com`），learn 抓页面用 |
 | `vpn_entry` | 进内网要用的接入工具路径；没有就留空 |
-| `browser_harness` | 浏览器连接脚本路径；初始化时若未装会提示安装并自动关联，一般不用手填 |
+| `ego_browser` | 浏览器执行器路径（ego lite 的 ego-browser 可执行文件；留空则用 PATH / 默认安装位置）；初始化时自动关联，一般不用手填（兼容旧字段 `browser_harness`） |
 | `ledger_xlsx` | 制单记录写进哪张 Excel 表 |
 | `log_dir` | 运行日志放哪 |
 | `experience_enabled` | 经验库开关：`true`=启用查本，`false`=跳过（见 [exp-schema.md](./yonbip-reimburse@framework/references/exp-schema.md)） |
@@ -234,7 +234,7 @@ L1–L5 是一套**分层数据库**（路由 / 逻辑 / 界面 / 交互 / 内�
 
 ```
 读路由(GATE_G1) → 读逻辑(读 layers.v1.json 定抓哪层)
-   → 依赖自检(browser_harness 是否为空)
+   → 依赖自检(ego_browser 是否为空)
    → 抓页面(结构 + 真实值)
    → 分流写回：
         UI 类(L3/L4)  ──去重──▶ common/ui.md   （公共库，全单据共享）
@@ -322,3 +322,4 @@ init.py 选"启用经验库"  →  config.json: experience_enabled=true
 | 路由 | 确认"这次要去哪个系统、选哪张单据"的判断结果 |
 | 制单 | 在浏览器里把一笔业务填成系统里的单据草稿 |
 | 归档 | 把文件/单据按规则放进结构化目录，并登记 |
+| ego-browser（ego lite） | 浏览器执行器：Agent 用它打开页面、定位元素、抓页面结构/真实值、点击填写与文件下载；启动须经桌面快捷方式/桌面进程 |
