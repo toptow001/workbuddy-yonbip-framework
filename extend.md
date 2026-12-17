@@ -41,7 +41,7 @@
        └────────────────┘            └────────────────────┘
 ```
 
-**初始化只做两件事**：问你 4 个必要信息（姓名 / 公司 / 网址 / 归档根），自动推导其余路径并探测 node / ego-browser；业务知识字典留空，实际使用中由学习工具自动补全。所有脚本通过 `runtime_config.py/.mjs` 从 `profile.json` 读取这些值——**没有写死在代码里**。
+**初始化**问 4 项必要信息、自动推导其余路径、业务知识靠学习补全（安装步骤见 [README](./README.md#安装步骤)）。所有脚本通过 `runtime_config.py/.mjs` 从 `profile.json` 读配置——**没有写死在代码里**。
 
 **你能扩展的**：
 - 加一种新单据 → 生成 L1–L5 学习产物（[scaffold.py](./yonbip-reimburse@framework/scripts/scaffold.py) / [learn.py](./yonbip-reimburse@framework/scripts/learn.py)）
@@ -101,9 +101,7 @@
 ### init.py（初始化，手动触发一次）
 
 - **触发**：`python init.py --skill .`
-- **只问 4 件必要信息**：姓名、公司全称、业务系统网址、归档根目录。
-- **自动推导**：技能家目录、知识库路径、台账/日志路径、node 可执行文件、ego-browser 位置、公司简称。
-- **业务知识留空**：`suppliers`/`locations`/`subjects`/`utility_accounts` 初始为空，由学习补全。
+- **行为**：问 4 项必要信息（姓名/公司/网址/归档根目录）→ 自动推导其余路径并探测 node/ego-browser → 业务知识字典留空由学习补全；详见 [README 安装步骤](./README.md#安装步骤)。
 - **产出**：本地 `profile.json`（含个人信息，不进包）。
 
 ### learn.py（制单：从页面学）

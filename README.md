@@ -40,36 +40,27 @@ yonbip-reimburse@framework ──> ego-browser（ego lite，浏览器执行器�
 
 ### 方式 A：一句话让 Agent 帮你装（推荐）
 
-把下面这段**整段复制**给你正在用的 Agent（WorkBuddy / Claude / 其它能读写文件并执行命令的助手），它会自动完成克隆、安装依赖、初始化、验证。你只需在它问你时回答 4 个问题（姓名、公司全称、业务系统网址、归档根目录）。
+把下面这段**整段复制**给你正在用的 Agent（WorkBuddy / Claude 等），它会自动完成克隆、静默安装 ego lite、初始化、验证。你只需在它问你时回答 4 个问题（姓名、公司全称、业务系统网址、归档根目录）。
 
 ```
-请按以下步骤帮我安装 workbuddy-yonbip-framework（浏览器制单 + 文件归档两个技能）：
+请帮我安装 workbuddy-yonbip-framework（浏览器制单 + 文件归档两个技能）：
 
-1. 克隆仓库到技能目录：
+1. 克隆仓库到技能目录（Windows 把 ~ 换成用户目录，路径加引号）：
    git clone https://github.com/toptow001/workbuddy-yonbip-framework.git ~/.workbuddy/skills/workbuddy-yonbip-framework
-   （Windows 用 %USERPROFILE%\.workbuddy\skills\ 下对应路径）
 
-2. 检查依赖：确认本机有 Python 3.10+ 和 Node.js >=18（python --version / node --version）。
-   缺 Node.js 的先装；ego-browser（ego lite）按 https://github.com/citrolabs/ego-lite 的
-   skills/ego-browser/references/install.md 安装并把 skills/ego-browser 注册为技能。
+2. 帮我装好 ego lite：https://github.com/citrolabs/ego-lite
+   阅读 skills/ego-browser/references/install.md，按步骤安装 ego lite，并把 skills/ego-browser 注册为技能。
+   再确认本机有 Python 3.10+ 和 Node.js >=18，缺的先装。
    启动 ego lite 必须经桌面快捷方式/桌面进程，不要从命令行 shell 直接启动。
 
-3. 初始化两个技能（会问你 4 件必要信息：姓名、公司全称、业务系统网址、归档根目录；
-   其余路径和 node/浏览器位置自动探测推导，业务知识留空由后续学习补全）：
-   python ~/.workbuddy/skills/workbuddy-yonbip-framework/yonbip-reimburse@framework/init.py \
-       --skill ~/.workbuddy/skills/workbuddy-yonbip-framework/yonbip-reimburse@framework
-   python ~/.workbuddy/skills/workbuddy-yonbip-framework/place-on-file@framework/init.py \
-       --skill ~/.workbuddy/skills/workbuddy-yonbip-framework/place-on-file@framework
-   （Windows 把 ~ 换成你的用户目录，路径用引号包起来）
+3. 初始化两个技能（会问我 4 件事：姓名、公司全称、业务系统网址、归档根目录；
+   其余路径和 node/浏览器位置自动探测，业务知识留空由学习补全）。
+   注意：只读取本次克隆包内的文件，不要读取 skills 目录下其他同名技能的数据：
+   python ~/.workbuddy/skills/workbuddy-yonbip-framework/yonbip-reimburse@framework/init.py --skill ~/.workbuddy/skills/workbuddy-yonbip-framework/yonbip-reimburse@framework
+   python ~/.workbuddy/skills/workbuddy-yonbip-framework/place-on-file@framework/init.py --skill ~/.workbuddy/skills/workbuddy-yonbip-framework/place-on-file@framework
 
-4. 验证：对每个技能运行 python -m compileall -q scripts（Python）和
-   node --check scripts/*.mjs（Node），确认无语法错误；业务数据会在实际使用中
-   按 SKILL.md 的流程自动学习生成，无需初始化时手填。
-
-5. 完成后告诉我：两个技能是否初始化成功、profile.json 是否生成、 ego-browser 是否关联。
-
-注意：profile.json 含我的个人信息，不要提交到任何公开仓库（已被 .gitignore 排除）。
-业务知识（供应商/科目/项目/账号）不用手填，技能会在实际使用中自动学习补全。
+4. 验证并汇报：对两个技能跑语法自检（python -m compileall -q scripts、node --check scripts/*.mjs），
+   然后告诉我：是否初始化成功、profile.json 是否生成、ego-browser 是否关联。
 ```
 
 ### 方式 B：手动安装
