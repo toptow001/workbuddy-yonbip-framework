@@ -29,8 +29,7 @@ ego lite 必须经桌面快捷方式 / 桌面进程启动；操作前先读 ego-
 """
 import sys, os, json, argparse, subprocess, re
 
-ENGINE_SCRIPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
-                              "wb-skill-engine", "scripts")
+ENGINE_SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(ENGINE_SCRIPTS))
 import flow as _flow
 

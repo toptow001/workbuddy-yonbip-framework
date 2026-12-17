@@ -1,0 +1,100 @@
+{
+  "purpose_to_l2": [
+    {
+      "keywords": [
+        "新建",
+        "新增",
+        "创建",
+        "复制",
+        "删除",
+        "打印",
+        "制单"
+      ],
+      "l2": "references/L2-logic/lifecycle.md"
+    },
+    {
+      "keywords": [
+        "保存",
+        "提交",
+        "撤回",
+        "送审",
+        "过账"
+      ],
+      "l2": "references/L2-logic/flow.md"
+    },
+    {
+      "keywords": [
+        "上传",
+        "附件",
+        "查询",
+        "筛选",
+        "导出",
+        "发票",
+        "采集"
+      ],
+      "l2": "references/L2-logic/data-attach.md"
+    },
+    {
+      "keywords": [
+        "失效",
+        "弹窗",
+        "会话",
+        "顶会话",
+        "卡死",
+        "异常"
+      ],
+      "l2": "references/L2-logic/exception.md"
+    }
+  ],
+  "l2_interaction": "references/L2-logic/interaction.md",
+  "rootcause_map": [
+    {
+      "keywords": "意图误解|擅自|越界|未经确认|范围错|盲试|凭印象|未走门禁|未查经验|未查逻辑|未查UI|跳过流程|未归纳|未清理|流程违反|未唤醒|没有按流程",
+      "level": "L0",
+      "target": "用户体验/授权/行为纪律",
+      "kind": "behavior",
+      "label": "流程遵循"
+    },
+    {
+      "keywords": "入口错|菜单错|页签错|单据类型判定|路由|走错系统|用友/费控混淆",
+      "level": "L1",
+      "target": "references/L1-routing",
+      "kind": "behavior",
+      "label": "路由经验"
+    },
+    {
+      "keywords": "横向滚动|scrollLeft|虚拟表|fixed-data-table|坐标点击违规|JS合成click|insertText|React受控|规则违反|R-BH|填法错|激活方式",
+      "level": "L2",
+      "target": "references/L2-logic",
+      "kind": "rule",
+      "label": "填法规则"
+    },
+    {
+      "keywords": "DOM结构|选择器|按钮文本|模态|弹窗|placeholder|class名|元素身份",
+      "level": "L3",
+      "target": "references/L3-ui",
+      "kind": "ui",
+      "label": "UI 结构"
+    },
+    {
+      "keywords": "打字|键盘|Enter|Tab|双击|拖拽|输入框|失焦|事件派发",
+      "level": "L4",
+      "target": "references/L4-interaction",
+      "kind": "interaction",
+      "label": "交互手法"
+    },
+    {
+      "keywords": "必填清单|值错|列缺失|误判|样本偏差|L5|字段映射|fieldid",
+      "level": "L5",
+      "target": "references/L5-content",
+      "kind": "content",
+      "label": "内容差异"
+    }
+  ],
+  "prohibit_markers": [
+    "⛔",
+    "状态: 禁止",
+    "[BLOCK]",
+    "禁止复用"
+  ]
+}

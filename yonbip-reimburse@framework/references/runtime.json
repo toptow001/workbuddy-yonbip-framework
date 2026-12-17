@@ -3,7 +3,7 @@
   "platform_tools": {
     "browser": "ego-browser",
     "invoice_download": "按 config.invoice_platforms 自行实现",
-    "ledger_write": "wb-skill-engine/ledger.py"
+    "ledger_write": "scripts/archive_table.py"
   },
   "gates": {
     "ttl_seconds": 1800,

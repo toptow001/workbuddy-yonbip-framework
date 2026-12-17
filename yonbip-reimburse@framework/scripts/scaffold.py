@@ -11,8 +11,7 @@ scaffold.py —— L1-L5 骨架生成器（yonbip-reimburse@framework）
 """
 import sys, os, json, argparse
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
-                                "wb-skill-engine", "scripts"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 
 def _refs(skill_dir):

@@ -1,0 +1,110 @@
+{
+  "audit_page_markers": [
+    "计量结算支付审核表",
+    "计量支付审核表"
+  ],
+  "seller_name_suffixes": [
+    "公司",
+    "厂",
+    "商行",
+    "商店",
+    "店",
+    "部",
+    "中心",
+    "事务所",
+    "医院",
+    "学校",
+    "农家",
+    "专业合作社",
+    "市场"
+  ],
+  "package_classify_rules": [
+    {
+      "bucket": "qr",
+      "file_types": [
+        ".png",
+        ".jpg",
+        ".jpeg"
+      ],
+      "keywords": [
+        "二维码",
+        "交付"
+      ],
+      "qr_short_name_max": 24,
+      "name_regex": "^[0-9a-fA-F]{16,}$"
+    },
+    {
+      "bucket": "outbound",
+      "file_types": [
+        ".pdf"
+      ],
+      "keywords": [
+        "出库",
+        "科研"
+      ]
+    },
+    {
+      "bucket": "inbound",
+      "file_types": [
+        ".pdf"
+      ],
+      "keywords": [
+        "入库"
+      ]
+    },
+    {
+      "bucket": "settlement",
+      "file_types": [
+        ".pdf"
+      ],
+      "keywords": [
+        "结算",
+        "支付申请"
+      ]
+    },
+    {
+      "bucket": "pay_apply_docx",
+      "file_types": [
+        ".docx"
+      ],
+      "keywords": [
+        "支付申请",
+        "申请表"
+      ]
+    }
+  ],
+  "package_default_bucket": {
+    "pdf": "invoice_pdf",
+    "docx": "other",
+    "png": "other",
+    "jpg": "other",
+    "jpeg": "other"
+  },
+  "download_methods": [
+    {
+      "host_pattern": "dppt.sichuan.chinatax.gov.cn",
+      "tool": "tools/sichuan-invoice-fetch.js",
+      "note": "四川税务数电票交付（R-POF-001 单标签规则）"
+    },
+    {
+      "host_pattern": "nnfp.jss.com.cn",
+      "tool": "tools/invoice-fetch.js",
+      "note": "诺诺平台（读 Vuex 直链，见 tool-vault §一#2）"
+    },
+    {
+      "host_pattern": "dppt.",
+      "tool": "tools/sichuan-invoice-fetch.js",
+      "note": "各省电子税务局数电票交付页（同构），跨省共用四川工具（SE-20260910-005）"
+    },
+    {
+      "host_pattern": "17dz.com",
+      "tool": "tools/sichuan-invoice-fetch.js",
+      "note": "17dz 邮件交付页，可能只给 XML 不给 PDF（SE-20260806-008 海伯伦案例）"
+    },
+    {
+      "host_pattern": "17win.com",
+      "tool": "tools/sichuan-invoice-fetch.js",
+      "note": "17dz 短链入口（t.17win.com），须先跟随 302 再下载"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "_comment": "本文件是配置模板。init.py 会问你最少必要信息并自动推导其余；带 <...> 的是待学习/待填项，不要手填业务知识——init 和学习工具会自动生成。本文件含个人信息，init 后生成的 profile.json 已被 .gitignore 排除，不会随包发布。",
+
+  "user_name": "<你的姓名，用于报销人与登录态判定>",
+  "company_name": "<你的公司全称，如 XXX 有限公司>",
+  "company_short": "",
+  "yonbip_url": "<你的业务系统地址，如 https://your-domain.example.com>",
+  "archive_root": "<你的归档根目录，如 D:/归档>",
+
+  "_derived_comment": "以下由 init.py 自动推导，一般不用改",
+  "wb_home": "",
+  "kb_home": "",
+  "ledger_xlsx": "",
+  "log_dir": "",
+  "node_bin": "",
+  "ego_browser": "",
+  "desktop": "",
+  "vpn_client": "",
+
+  "_learned_comment": "以下业务知识由 learn 工具从你的真实文件学习生成，初始为空",
+  "suppliers": {},
+  "locations": {},
+  "subjects": {},
+  "utility_accounts": {},
+
+  "experience_enabled": false,
+  "l_format_version": "v1"
+}

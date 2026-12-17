@@ -1,3 +1,4 @@
-# place-on-file 复用 wb-skill-engine 的脚本，本技能不自带业务脚本。
-# 写台账请用：python <引擎>/scripts/ledger.py --skill . append --data '{...}'
-# 门禁/唤醒/经验：python <引擎>/scripts/flow.py --skill . <动作> ...
+# place-on-file@framework 自带完整脚本（归档/台账/下载/预检/学习/审计/工具集）。
+# 所有路径与业务知识从 profile.json 读取（由 init.py 初始化，不随包发布）。
+# 台账写入：python scripts/archive_table.py archive --data '{...}'
+# 门禁/预检：见 SKILL.md 的阶段纪律。
