@@ -55,9 +55,6 @@ yonbip-reimburse@framework ──> ego-browser（ego lite，浏览器执行器�
 
 3. 初始化两个技能（会问我 4 件事：姓名、公司全称、业务系统网址、归档根目录；
    其余路径和 node/浏览器位置自动探测，业务知识留空由学习补全）。
-   注意：只读取本次克隆包内的文件，不要读取 skills 目录下其他同名技能的数据：
-   python ~/.workbuddy/skills/workbuddy-yonbip-framework/yonbip-reimburse@framework/init.py --skill ~/.workbuddy/skills/workbuddy-yonbip-framework/yonbip-reimburse@framework
-   python ~/.workbuddy/skills/workbuddy-yonbip-framework/place-on-file@framework/init.py --skill ~/.workbuddy/skills/workbuddy-yonbip-framework/place-on-file@framework
 
 4. 验证并汇报：对两个技能跑语法自检（python -m compileall -q scripts、node --check scripts/*.mjs），
    然后告诉我：是否初始化成功、profile.json 是否生成、ego-browser 是否关联。
